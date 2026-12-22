@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pankaj Vidrohi — Novels &amp; Works in Progress</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter (UI), Lora (Serif Reader), Playfair Display (Display Titles) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0d0d10',
+            surface: '#16161b',
+            line: '#27272f',
+            ink: '#e4e4e7',
+            muted: '#9a9aa6',
+            accent: '#d97706', // Warm amber accent
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Lora', 'Georgia', 'serif'],
+            display: ['Playfair Display', 'Georgia', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Smooth scrolling & base transitions */
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: #0d0d10;
+      color: #e4e4e7;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    html:not(.dark) body {
+      background-color: #f7f6f2;
+      color: #1c1917;
+    }
+
+    /* Subtle grain/paper overlay for literary depth */
+    .book-cover-pattern {
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(217, 119, 6, 0.16), transparent 55%),
+        radial-gradient(circle at 80% 80%, rgba(190, 18, 60, 0.14), transparent 55%);
+    }
+
+    /* Reading progress bar transition */
+    #reading-progress {
+      transition: width 0.1s linear;
+    }
+
+    /* View fade-in animation */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Optional copy-deterrence class applied to chapter text when enabled */
+    .copy-protected {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+
+    /* Elegant paragraph spacing for the novel reader */
+    .reader-prose p {
+      margin-bottom: 1.55em;
+      line-height: 1.9;
+    }
+
+    .reader-prose p:first-child::first-letter {
+      font-family: 'Playfair Display', Georgia, serif;
+      float: left;
+      font-size: 3.35rem;
+      line-height: 0.85;
+      padding-right: 0.55rem;
+      padding-top: 0.2rem;
+      color: #d97706;
+      font-weight: 600;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272f;
+      border-radius: 999px;
+    }
+    html:not(.dark) ::-webkit-scrollbar-thumb {
+      background: #d6d3d1;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Top Reading Progress Bar (visible in Chapter Reader View) -->
+  <div id="progress-container" class="fixed top-0 left-0 w-full h-1 bg-transparent z-50 hidden">
+    <div id="reading-progress" class="h-full bg-gradient-to-r from-amber-600 to-rose-600 w-0"></div>
+  </div>
+
+  <!-- Minimalist Sticky Header -->
+  <header class="sticky top-0 z-40 border-b border-line/70 dark:border-line/70 border-stone-200/80 backdrop-blur-md bg-[#0d0d10]/85 dark:bg-[#0d0d10]/85 bg-[#f7f6f2]/85 transition-colors">
+    <div class="max-w-5xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Brand / Home Trigger -->
+      <button onclick="showLibrary()" class="flex items-center gap-3 text-left group focus:outline-none">
+        <span class="w-8 h-8 rounded-lg bg-surface dark:bg-surface bg-stone-200 border border-line dark:border-line border-stone-300 flex items-center justify-center font-display font-semibold text-amber-500 text-sm group-hover:border-amber-500/60 transition-colors">
+          PV
+        </span>
+        <div>
+          <h1 class="font-display text-base sm:text-lg font-semibold tracking-tight leading-none dark:text-ink text-stone-900">
+            Pankaj Vidrohi
+          </h1>
+          <p class="text-[11px] uppercase tracking-[0.14em] dark:text-muted text-stone-500 mt-1">
+            Novels &amp; Works in Progress
+          </p>
+        </div>
+      </button>
+
+      <!-- Header Right Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button
+          id="nav-library-btn"
+          onclick="showLibrary()"
+          class="hidden text-xs sm:text-sm font-medium px-3 py-2 rounded-lg dark:text-muted text-stone-600 hover:dark:text-ink hover:text-stone-900 hover:dark:bg-surface hover:bg-stone-200/70 transition-colors"
+        >
+          ← Library
+        </button>
+
+        <!-- Dark / Light Mode Toggle -->
+        <button
+          id="theme-toggle"
+          onclick="toggleTheme()"
+          aria-label="Toggle dark or light mode"
+          class="p-2.5 rounded-lg border border-line dark:border-line border-stone-300 dark:bg-surface bg-white/80 dark:text-amber-400 text-stone-700 hover:border-amber-500/60 transition-colors"
+        >
+          <!-- Sun icon (shown in dark mode) -->
+          <svg id="icon-sun" class="w-4 h-4 block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1.5M12 19.5V21M4.22 4.22l1.06 1.06M18.72 18.72l1.06 1.06M3 12h1.5M19.5 12H21M4.22 19.78l1.06-1.06M18.72 5.28l1.06-1.06M12 8.25a3.75 3.75 0 100 7.5 3.75 3.75 0 000-7.5z" />
+          </svg>
+          <!-- Moon icon (shown in light mode) -->
+          <svg id="icon-moon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-5 sm:px-6 py-10 sm:py-14">
+
+    <!-- ==========================================
+         VIEW 1: HOME / LIBRARY SHELF
+    =========================================== -->
+    <section id="library-view" class="fade-in">
+      <!-- Intro Section -->
+      <div class="max-w-2xl mb-10 sm:mb-14">
+        <span class="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.16em] text-amber-500 mb-3">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+          Currently Writing
+        </span>
+        <h2 class="font-display text-3xl sm:text-5xl font-semibold tracking-tight leading-tight dark:text-ink text-stone-900">
+          Stories forged in quiet hours.
+        </h2>
+        <p class="mt-4 text-sm sm:text-base dark:text-muted text-stone-600 leading-relaxed">
+          Welcome to my reading room. Here you can read chapters from my ongoing novels as they are written—raw, ad-free, and straight from the desk.
+        </p>
+      </div>
+
+      <!-- Novels Grid (Populated dynamically from the `novels` array below) -->
+      <div id="novels-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Cards injected by JS -->
+      </div>
+    </section>
+
+    <!-- ==========================================
+         VIEW 2: NOVEL OVERVIEW & CHAPTER LIST
+    =========================================== -->
+    <section id="novel-detail-view" class="hidden fade-in">
+      <button
+        onclick="showLibrary()"
+        class="inline-flex items-center gap-2 text-sm dark:text-muted text-stone-600 hover:text-amber-500 transition-colors mb-8"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+        Back to Library
+      </button>
+
+      <div id="novel-detail-content">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ==========================================
+         VIEW 3: DISTRACTION-FREE CHAPTER READER
+    =========================================== -->
+    <section id="reader-view" class="hidden fade-in max-w-2xl mx-auto">
+      <!-- Reader Top Controls Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-6 mb-8 border-b border-line dark:border-line border-stone-200">
+        <button
+          id="back-to-toc-btn"
+          onclick="openNovelDetail(state.currentNovelId)"
+          class="inline-flex items-center gap-2 text-xs sm:text-sm dark:text-muted text-stone-600 hover:text-amber-500 transition-colors"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          Chapters
+        </button>
+
+        <!-- Typography & Font Size Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <!-- Serif / Sans Toggle -->
+          <button
+            id="font-family-toggle"
+            onclick="toggleFontFamily()"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-line dark:border-line border-stone-300 dark:bg-surface bg-white/80 dark:text-ink text-stone-800 hover:border-amber-500/60 transition-colors"
+            title="Switch between Serif and Sans-serif font"
+          >
+            Serif
+          </button>
+
+          <!-- Font Size Decrease -->
+          <button
+            onclick="adjustFontSize(-1)"
+            class="w-8 h-8 rounded-lg text-xs font-medium border border-line dark:border-line border-stone-300 dark:bg-surface bg-white/80 dark:text-ink text-stone-800 hover:border-amber-500/60 transition-colors flex items-center justify-center"
+            aria-label="Decrease font size"
+          >
+            A-
+          </button>
+
+          <!-- Font Size Increase -->
+          <button
+            onclick="adjustFontSize(1)"
+            class="w-8 h-8 rounded-lg text-xs font-medium border border-line dark:border-line border-stone-300 dark:bg-surface bg-white/80 dark:text-ink text-stone-800 hover:border-amber-500/60 transition-colors flex items-center justify-center"
+            aria-label="Increase font size"
+          >
+            A+
+          </button>
+        </div>
+      </div>
+
+      <!-- Chapter Header -->
+      <div class="text-center mb-10 sm:mb-12">
+        <p id="reader-novel-title" class="text-xs uppercase tracking-[0.18em] text-amber-500 font-medium mb-2"></p>
+        <h2 id="reader-chapter-title" class="font-display text-2xl sm:text-4xl font-semibold leading-snug dark:text-ink text-stone-900"></h2>
+        <p id="reader-chapter-meta" class="text-xs dark:text-muted text-stone-500 mt-3"></p>
+      </div>
+
+      <!-- Chapter Text Body -->
+      <article
+        id="reader-content"
+        class="reader-prose font-serif text-[18px] sm:text-[19px] dark:text-[#e4e4e7] text-stone-800 transition-all"
+      >
+        <!-- Paragraphs injected by JS -->
+      </article>
+
+      <!-- Subtle Chapter End Ornament -->
+      <div class="flex items-center justify-center gap-3 my-12 dark:text-muted text-stone-400">
+        <span class="h-px w-12 dark:bg-line bg-stone-300"></span>
+        <span class="text-xs tracking-[0.25em] uppercase">✦</span>
+        <span class="h-px w-12 dark:bg-line bg-stone-300"></span>
+      </div>
+
+      <!-- Previous / Next Chapter Navigation -->
+      <div class="flex items-center justify-between gap-4 pt-4">
+        <button
+          id="prev-chapter-btn"
+          onclick="navigateChapter(-1)"
+          class="flex-1 sm:flex-none px-5 py-3 rounded-xl border border-line dark:border-line border-stone-300 dark:bg-surface bg-white/80 text-sm font-medium dark:text-ink text-stone-800 hover:border-amber-500/60 disabled:opacity-35 disabled:pointer-events-none transition-colors"
+        >
+          ← Previous Chapter
+        </button>
+        <button
+          id="next-chapter-btn"
+          onclick="navigateChapter(1)"
+          class="flex-1 sm:flex-none px-5 py-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-medium disabled:opacity-35 disabled:pointer-events-none transition-colors shadow-sm"
+        >
+          Next Chapter →
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Simple Author Bio Footer -->
+  <footer class="border-t border-line/70 dark:border-line/70 border-stone-200/80 mt-auto">
+    <div class="max-w-5xl mx-auto px-5 sm:px-6 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+      <div class="max-w-md">
+        <h3 class="font-display text-lg font-semibold dark:text-ink text-stone-900">Pankaj Vidrohi</h3>
+        <p class="text-sm dark:text-muted text-stone-600 mt-1 leading-relaxed">
+          Writing late-night fiction, slow-burn mysteries, and characters that linger. New chapters drop whenever the story demands to be told.
+        </p>
+      </div>
+
+      <!-- Instagram Bio Return Link (Update href & handle below) -->
+      <div class="flex flex-col sm:items-end gap-2">
+        <a
+          href="https://instagram.com/yourhandle"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl border border-line dark:border-line border-stone-300 dark:bg-surface bg-white/80 text-sm font-medium dark:text-ink text-stone-800 hover:border-amber-500/60 hover:text-amber-500 transition-colors"
+        >
+          <!-- Instagram Icon SVG -->
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <rect x="2.75" y="2.75" width="18.5" height="18.5" rx="5" />
+            <circle cx="12" cy="12" r="4" />
+            <circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" />
+          </svg>
+          Follow @yourhandle
+        </a>
+        <p class="text-xs dark:text-muted text-stone-500">
+          © <span id="year"></span> Pankaj Vidrohi. All rights reserved.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* =========================================================================
+       1. SITE SETTINGS & COPY-DETERRENCE TOGGLE
+       ========================================================================= */
+    // Set to `true` to prevent easy highlighting/right-clicking of chapter text.
+    // Set to `false` if you want readers to be able to highlight/copy quotes.
+    const ENABLE_COPY_PROTECTION = true;
+
+    /* =========================================================================
+       2. NOVELS DATA — EDIT THIS SECTION TO ADD OR UPDATE YOUR NOVELS & CHAPTERS
+       =========================================================================
+       How to add a new chapter:
+       - Inside the `chapters: [ ... ]` array of your novel, copy one chapter block:
+         {
+           number: 3,
+           title: "Your Chapter Title",
+           date: "Jan 2027",
+           content: [
+             "First paragraph goes here.",
+             "Second paragraph goes here."
+           ]
+         }
+       - Put a comma after the previous chapter's closing `}`.
+    */
+    const novels = [
+      {
+        id: "ashes-of-the-silent-city",
+        title: "Ashes of the Silent City",
+        genre: "Literary Thriller",
+        status: "Ongoing", // e.g., "Ongoing", "Completed", "Coming Soon"
+        featured: true,
+        coverGradient: "from-[#1f1a24] via-[#18151d] to-[#2a1c17]",
+        accentColor: "text-amber-500",
+        synopsis:
+          "When a forgotten notebook surfaces in the back room of an old Bengaluru bookshop, a sleepless archivist realizes the city's quietest disappearances were written down days before they happened.",
+        chapters: [
+          {
+            number: 1,
+            title: "The Rain on Church Street",
+            date: "December 2026",
+            content: [
+              "The rain did not fall on the city so much as it settled over it, heavy and patient, erasing the edges of neon signs until everything looked like a memory someone had tried to paint from recall.",
+              "Inside the narrow bookshop between a shuttered tea stall and a pharmacy that never dimmed its lights, Aarav counted the brass coins in the register for the third time. It was nearly midnight. Nobody bought books at midnight anymore—not unless they were looking for something they could not ask a search engine to find.",
+              "The bell above the door gave a thin, rusted chime. A man stood on the threshold with his collar turned up against the damp, holding a parcel wrapped in yellowed newspaper and tied twice with rough cotton twine.",
+              "\"You keep the old ledgers,\" the stranger said. It was not a question.",
+              "Aarav paused, his thumb resting on the cool edge of the register. \"Depends on who's asking.\"",
+              "The man stepped only far enough inside to leave two dark footprints on the tile. He set the parcel on the counter beside a stack of unsold paperbacks. \"I'm not asking you to read it tonight. Just make sure it doesn't disappear before morning.\"",
+              "Before Aarav could reach for the twine, the bell chimed once more. By the time he rounded the counter and pushed open the door, the street held nothing but glistening asphalt, the hum of a distant metro, and the scent of wet earth."
+            ]
+          },
+          {
+            number: 2,
+            title: "Ink That Refuses to Dry",
+            date: "December 2026",
+            content: [
+              "Naturally, Aarav opened the parcel before the kettle had even boiled.",
+              "Beneath the brittle newspaper lay a clothbound notebook, its spine bruised and fraying, with no name stamped on the cover. The paper inside was thick, cream-colored, and faintly scented with clove oil—the kind writers used when they wanted their words to outlive them.",
+              "The first entry was dated three days in the future.",
+              "He laughed once, a dry sound in the empty shop, and tilted the page closer to the desk lamp. The handwriting was sharp, slanted aggressively to the right, as if the author had been hurrying to finish a thought before someone knocked on the door.",
+              "\"At 11:40 PM, the power goes out along the fourth lane,\" it read. \"The blue scooter parked beneath the banyan tree will still be there at dawn. Its owner will not.\"",
+              "Aarav closed the notebook slowly. Rain tapped against the glass storefront in an uneven rhythm, like fingers testing a lock."
+            ]
+          }
+        ]
+      },
+      {
+        id: "letters-to-no-one",
+        title: "Letters to No One",
+        genre: "Contemporary Fiction",
+        status: "Coming Soon",
+        featured: false,
+        coverGradient: "from-[#161c22] via-[#13171d] to-[#1e1b26]",
+        accentColor: "text-rose-400",
+        synopsis:
+          "Seven unsent letters discovered inside a second-hand suitcase reveal a quiet love story unfolding across three different cities over a single decade.",
+        chapters: [] // Empty array = displays as a teaser card with "Coming Soon"
+      },
+      {
+        id: "monsoon-nocturne",
+        title: "Monsoon Nocturne",
+        genre: "Mystery / Noir",
+        status: "Drafting",
+        featured: false,
+        coverGradient: "from-[#1b1c17] via-[#141614] to-[#231d19]",
+        accentColor: "text-stone-300",
+        synopsis:
+          "A late-night radio host starts receiving anonymous song requests that mirror unsolved cold cases from the 1990s.",
+        chapters: []
+      }
+    ];
+
+    /* =========================================================================
+       3. APP STATE & INITIALIZATION
+       ========================================================================= */
+    const state = {
+      currentNovelId: null,
+      currentChapterIndex: 0,
+      fontFamily: "serif", // "serif" or "sans"
+      fontSize: 19,        // base px size for desktop reader
+    };
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("year").textContent = new Date().getFullYear();
+
+      // Apply optional copy protection to the reader body
+      const readerContent = document.getElementById("reader-content");
+      if (ENABLE_COPY_PROTECTION) {
+        readerContent.classList.add("copy-protected");
+        readerContent.addEventListener("contextmenu", (e) => e.preventDefault());
+      }
+
+      // Render Library Shelf
+      renderLibrary();
+
+      // Listen to scroll for reading progress bar
+      window.addEventListener("scroll", updateReadingProgress, { passive: true });
+    });
+
+    /* =========================================================================
+       4. RENDER FUNCTIONS
+       ========================================================================= */
+    function renderLibrary() {
+      const grid = document.getElementById("novels-grid");
+      grid.innerHTML = novels
+        .map((novel) => {
+          const isPlayable = novel.chapters.length > 0;
+          const chapterLabel = isPlayable
+            ? `${novel.chapters.length} ${novel.chapters.length === 1 ? "Chapter" : "Chapters"}`
+            : "No chapters yet";
+
+          const badgeClasses =
+            novel.status === "Ongoing"
+              ? "bg-amber-500/15 text-amber-400 border-amber-500/30"
+              : "dark:bg-stone-800/80 bg-stone-200 dark:text-stone-300 text-stone-600 dark:border-line border-stone-300";
+
+          return `
+            <article
+              onclick="${isPlayable ? `openNovelDetail('${novel.id}')` : ""}"
+              class="group flex flex-col rounded-2xl overflow-hidden border border-line dark:border-line border-stone-200/90 dark:bg-surface bg-white shadow-sm ${
+                isPlayable
+                  ? "cursor-pointer hover:border-amber-500/50 hover:-translate-y-1"
+                  : "opacity-80 cursor-default"
+              } transition-all duration-300"
+            >
+              <!-- Placeholder Literary Book Cover -->
+              <div class="relative h-48 bg-gradient-to-br ${novel.coverGradient} book-cover-pattern p-6 flex flex-col justify-between border-b border-line/60">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-medium uppercase tracking-[0.14em] px-2.5 py-1 rounded-full border ${badgeClasses}">
+                    ${novel.status}
+                  </span>
+                  <span class="text-[11px] uppercase tracking-[0.12em] text-stone-400">
+                    ${novel.genre}
+                  </span>
+                </div>
+
+                <div>
+                  <p class="text-[11px] uppercase tracking-[0.18em] text-stone-400 mb-1">
+                    Pankaj Vidrohi
+                  </p>
+                  <h3 class="font-display text-2xl font-semibold text-stone-100 leading-snug group-hover:text-amber-300 transition-colors">
+                    ${novel.title}
+                  </h3>
+                </div>
+              </div>
+
+              <!-- Card Body -->
+              <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
+                <p class="text-sm dark:text-muted text-stone-600 leading-relaxed line-clamp-3">
+                  ${novel.synopsis}
+                </p>
+
+                <div class="mt-6 pt-4 border-t border-line/70 dark:border-line/70 border-stone-200 flex items-center justify-between text-xs">
+                  <span class="dark:text-muted text-stone-500 font-medium">${chapterLabel}</span>
+                  ${
+                    isPlayable
+                      ? `<span class="text-amber-500 font-medium group-hover:translate-x-0.5 transition-transform">Read now →</span>`
+                      : `<span class="dark:text-stone-500 text-stone-400">In preparation</span>`
+                  }
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function openNovelDetail(novelId) {
+      const novel = novels.find((n) => n.id === novelId);
+      if (!novel) return;
+
+      state.currentNovelId = novelId;
+
+      const container = document.getElementById("novel-detail-content");
+      const chaptersHtml = novel.chapters
+        .map(
+          (ch, idx) => `
+          <button
+            onclick="openChapter('${novel.id}', ${idx})"
+            class="w-full text-left p-4 sm:p-5 rounded-xl border border-line dark:border-line border-stone-200 dark:bg-surface bg-white/90 hover:border-amber-500/60 flex items-center justify-between gap-4 group transition-all"
+          >
+            <div class="flex items-baseline gap-4">
+              <span class="text-xs font-mono text-amber-500/90">0${ch.number}</span>
+              <div>
+                <h4 class="font-medium text-sm sm:text-base dark:text-ink text-stone-900 group-hover:text-amber-500 transition-colors">
+                  ${ch.title}
+                </h4>
+                <p class="text-xs dark:text-muted text-stone-500 mt-0.5">${ch.date}</p>
+              </div>
+            </div>
+            <span class="text-xs dark:text-muted text-stone-400 group-hover:text-amber-500 transition-colors shrink-0">
+              Read →
+            </span>
+          </button>
+        `
+        )
+        .join("");
+
+      container.innerHTML = `
+        <div class="rounded-2xl border border-line dark:border-line border-stone-200 overflow-hidden dark:bg-surface bg-white mb-10">
+          <div class="p-7 sm:p-10 bg-gradient-to-br ${novel.coverGradient} book-cover-pattern border-b border-line/60">
+            <div class="flex flex-wrap items-center gap-3 mb-4">
+              <span class="text-[11px] font-medium uppercase tracking-[0.14em] px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                ${novel.status}
+              </span>
+              <span class="text-xs uppercase tracking-[0.14em] text-stone-300">
+                ${novel.genre}
+              </span>
+            </div>
+            <h2 class="font-display text-3xl sm:text-4xl font-semibold text-stone-100 leading-tight">
+              ${novel.title}
+            </h2>
+            <p class="mt-4 text-sm sm:text-base text-stone-300 max-w-2xl leading-relaxed">
+              ${novel.synopsis}
+            </p>
+            <div class="mt-6">
+              <button
+                onclick="openChapter('${novel.id}', 0)"
+                class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-medium transition-colors shadow-sm"
+              >
+                Start Reading Chapter 1 →
+              </button>
+            </div>
+          </div>
+
+          <div class="p-6 sm:p-8">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-xs font-semibold uppercase tracking-[0.16em] dark:text-muted text-stone-500">
+                Table of Contents
+              </h3>
+              <span class="text-xs dark:text-muted text-stone-500">
+                ${novel.chapters.length} ${novel.chapters.length === 1 ? "Chapter" : "Chapters"}
+              </span>
+            </div>
+            <div class="space-y-3">
+              ${chaptersHtml}
+            </div>
+          </div>
+        </div>
+      `;
+
+      switchView("novel-detail-view");
+    }
+
+    function openChapter(novelId, chapterIndex) {
+      const novel = novels.find((n) => n.id === novelId);
+      if (!novel || !novel.chapters[chapterIndex]) return;
+
+      state.currentNovelId = novelId;
+      state.currentChapterIndex = chapterIndex;
+      const chapter = novel.chapters[chapterIndex];
+
+      document.getElementById("reader-novel-title").textContent = novel.title;
+      document.getElementById("reader-chapter-title").textContent =
+        `Chapter ${chapter.number}: ${chapter.title}`;
+      document.getElementById("reader-chapter-meta").textContent =
+        `Published ${chapter.date} · By Pankaj Vidrohi`;
+
+      const contentEl = document.getElementById("reader-content");
+      contentEl.innerHTML = chapter.content
+        .map((paragraph) => `<p>${paragraph}</p>`)
+        .join("");
+
+      applyTypography();
+
+      // Update Prev/Next Buttons
+      const prevBtn = document.getElementById("prev-chapter-btn");
+      const nextBtn = document.getElementById("next-chapter-btn");
+      prevBtn.disabled = chapterIndex === 0;
+      nextBtn.disabled = chapterIndex >= novel.chapters.length - 1;
+
+      switchView("reader-view");
+    }
+
+    function navigateChapter(direction) {
+      const novel = novels.find((n) => n.id === state.currentNovelId);
+      if (!novel) return;
+      const nextIndex = state.currentChapterIndex + direction;
+      if (nextIndex >= 0 && nextIndex < novel.chapters.length) {
+        openChapter(novel.id, nextIndex);
+      }
+    }
+
+    /* =========================================================================
+       5. VIEW SWITCHING & PROGRESS BAR
+       ========================================================================= */
+    function showLibrary() {
+      switchView("library-view");
+    }
+
+    function switchView(viewId) {
+      const views = ["library-view", "novel-detail-view", "reader-view"];
+      views.forEach((id) => {
+        const el = document.getElementById(id);
+        if (id === viewId) {
+          el.classList.remove("hidden");
+          // Re-trigger animation cleanly
+          el.classList.remove("fade-in");
+          void el.offsetWidth;
+          el.classList.add("fade-in");
+        } else {
+          el.classList.add("hidden");
+        }
+      });
+
+      const isReader = viewId === "reader-view";
+      document.getElementById("progress-container").classList.toggle("hidden", !isReader);
+      document.getElementById("nav-library-btn").classList.toggle("hidden", viewId === "library-view");
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      updateReadingProgress();
+    }
+
+    function updateReadingProgress() {
+      const progressContainer = document.getElementById("progress-container");
+      if (progressContainer.classList.contains("hidden")) return;
+
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight =
+        document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const percent = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+
+      document.getElementById("reading-progress").style.width = `${percent}%`;
+    }
+
+    /* =========================================================================
+       6. READER TYPOGRAPHY & THEME CONTROLS
+       ========================================================================= */
+    function toggleFontFamily() {
+      state.fontFamily = state.fontFamily === "serif" ? "sans" : "serif";
+      document.getElementById("font-family-toggle").textContent =
+        state.fontFamily === "serif" ? "Serif" : "Sans";
+      applyTypography();
+    }
+
+    function adjustFontSize(delta) {
+      state.fontSize = Math.min(26, Math.max(15, state.fontSize + delta));
+      applyTypography();
+    }
+
+    function applyTypography() {
+      const el = document.getElementById("reader-content");
+      el.style.fontSize = `${state.fontSize}px`;
+      if (state.fontFamily === "serif") {
+        el.classList.add("font-serif");
+        el.classList.remove("font-sans");
+      } else {
+        el.classList.add("font-sans");
+        el.classList.remove("font-serif");
+      }
+    }
+
+    function toggleTheme() {
+      const htmlEl = document.documentElement;
+      const isDark = htmlEl.classList.toggle("dark");
+      document.getElementById("icon-sun").classList.toggle("hidden", !isDark);
+      document.getElementById("icon-moon").classList.toggle("hidden", isDark);
+    }
+  </script>
+</body>
+</html>
